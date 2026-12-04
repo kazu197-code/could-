@@ -30,6 +30,7 @@
 
 ## 公開（Netlify）
 - サイト名：yoshihara-hozon-nensu ／ URL：https://yoshihara-hozon-nensu.netlify.app
-- 「公開して」「デプロイして」と言われたら：テストを実行 → OKなら `./deploy.sh`。
-- 必要な環境変数：`NETLIFY_AUTH_TOKEN`（個人アクセストークン）、`NETLIFY_SITE_ID`。
+- 「公開して」「デプロイして」と言われたら：テストを実行 → OKなら、つながっている Netlify の機能（コネクタ）で公開する。トークンは不要。
+  - コネクタの deploy-site（siteId: 4b3c0aa6-cb4d-4dee-b3c7-e1e877d9758b）を呼び、出てきたコマンドを、公開するファイルだけ（index.html・manifest.json・sw.js・icons・netlify.toml）を入れたフォルダで実行する。リポジトリ全体は送らない。
+- 予備：コネクタが使えないときだけ `./deploy.sh`。環境変数 `NETLIFY_AUTH_TOKEN`（個人アクセストークン）と `NETLIFY_SITE_ID` が必要。
 - 通信が403で止まったら、環境の Network access（Custom）の許可ドメインに不足があるので、エラーに出たドメイン名を伝えて止める。回避しない。
