@@ -44,6 +44,23 @@ with sync_playwright() as pw:
     check("R8年度 5年", t, "R2年度以前")
     check("R8年度 10年", t, "H27年度以前")
 
+    # スワイプでタブを移る
+    def swipe(dx, dy=0):
+        pg.evaluate("""([dx,dy])=>{
+          const el=document.querySelector('main');
+          const mk=(x,y)=>new Touch({identifier:1,target:el,clientX:x,clientY:y});
+          el.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[mk(200,400)],changedTouches:[mk(200,400)]}));
+          el.dispatchEvent(new TouchEvent('touchend',{bubbles:true,touches:[],changedTouches:[mk(200+dx,400+dy)]}));
+        }""", [dx, dy])
+        return pg.locator("nav button.on").get_attribute("data-tab")
+    pg.click("nav button[data-tab=t1]")
+    check("左スワイプ ①→②", swipe(-50), "t2")
+    check("左スワイプ ②→③", swipe(-50), "t3")
+    check("左スワイプ ③のまま", swipe(-50), "t3")
+    check("右スワイプ ③→②", swipe(60), "t2")
+    check("縦スクロールでは移らない", swipe(-45, 120), "t2")
+    check("小さい動きでは移らない", swipe(-20), "t2")
+
     # インストール用の設定
     import json
     man = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
