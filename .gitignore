@@ -1,0 +1,4 @@
+.deploy/
+__pycache__/
+*.png
+node_modules/

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>保存年数・廃棄時期（予防課 第4分類）</title>
+<style>
+  :root{--main:#1f5fa8;--red:#b3261e;--bg:#f4f6fa;--card:#fff;--line:#d9dee7;--txt:#1d2433;--sub:#5b6475}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--txt);font-size:16px;line-height:1.55}
+  header{background:var(--main);color:#fff;padding:14px 16px 10px}
+  header h1{margin:0;font-size:18px}
+  header p{margin:2px 0 0;font-size:12px;opacity:.85}
+  nav{display:flex;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  nav button{flex:1;border:0;background:none;padding:12px 4px;font-size:14px;color:var(--sub);border-bottom:3px solid transparent;font-family:inherit}
+  nav button.on{color:var(--main);border-bottom-color:var(--main);font-weight:bold}
+  main{max-width:680px;margin:0 auto;padding:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+  .row{display:flex;gap:8px;align-items:center}
+  input[type=text],input[type=date],select{font-size:17px;padding:10px;border:1px solid var(--line);border-radius:8px;width:100%;font-family:inherit;background:#fff}
+  .mic{flex:0 0 56px;height:48px;border-radius:24px;border:0;background:var(--main);color:#fff;font-size:22px}
+  .mic.rec{background:var(--red);animation:p 1s infinite}
+  @keyframes p{50%{opacity:.6}}
+  .hint{font-size:12px;color:var(--sub);margin-top:6px}
+  .item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;background:#fff}
+  .item.sel{border:2px solid var(--main);background:#eef4fc}
+  .item .nm{font-weight:bold}
+  .item .cd{font-size:12px;color:var(--sub)}
+  .yrs{display:inline-block;font-size:20px;font-weight:bold;color:var(--main);margin-right:8px}
+  .chg{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:#e8eef7;color:var(--main)}
+  .chg.up{background:#fde8e6;color:var(--red);font-weight:bold}
+  .chg.del{background:#eee;color:#555}
+  .warn{color:var(--red);font-size:13px;margin-top:4px}
+  .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:8px 0}
+  .seg button{flex:1;border:0;background:#fff;padding:10px 4px;font-size:14px;font-family:inherit}
+  .seg button.on{background:var(--main);color:#fff;font-weight:bold}
+  .big{font-size:26px;font-weight:bold;color:var(--red);margin:6px 0}
+  .res p{margin:4px 0}
+  .muted{color:var(--sub);font-size:13px}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  td,th{border:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+  th{background:#eef2f8}
+  .hide{display:none}
+  h2{font-size:16px;margin:0 0 8px;color:var(--main)}
+  footer{font-size:12px;color:var(--sub);padding:8px 16px 30px;max-width:680px;margin:0 auto}
+</style>
+</head>
+<body>
+<header>
+  <h1>保存年数・廃棄時期</h1>
+  <p>予防課 第4分類（VV2090）ファイル基準表（新）より・自分用</p>
+</header>
+<nav>
+  <button data-tab="t1" class="on">① 年数を調べる</button>
+  <button data-tab="t2">② 廃棄はいつ？</button>
+  <button data-tab="t3">③ 今年捨てられる</button>
+</nav>
+<main>
+  <!-- ① -->
+  <section id="t1">
+    <div class="card">
+      <div class="row">
+        <input type="text" id="q" placeholder="例：選任届、点検報告、特例、是正" autocomplete="off">
+        <button class="mic" id="mic" title="声で探す">🎤</button>
+      </div>
+      <div class="hint" id="micHint">🎤を押して書類の名前を話すと探せます（スマホのChrome・Safari）。</div>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <!-- ② -->
+  <section id="t2" class="hide">
+    <div class="card">
+      <h2>書類</h2>
+      <div id="selBox" class="muted">①で書類を選んでください。（選ばずに年数だけでも計算できます）</div>
+      <div class="row" style="margin-top:8px">
+        <select id="nYears">
+          <option value="1">1年</option><option value="3" selected>3年</option><option value="5">5年</option>
+          <option value="10">10年</option><option value="30">30年</option>
+        </select>
+        <select id="kubun">
+          <option value="fy" selected>会計年度</option><option value="cy">暦年</option>
+        </select>
+      </div>
+    </div>
+    <div class="card">
+      <h2>いつの書類？</h2>
+      <div class="seg" id="modeSeg">
+        <button data-m="kan" class="on">受付・完結した日</button>
+        <button data-m="nuki">台帳から抜いた日</button>
+      </div>
+      <div class="seg" id="inSeg">
+        <button data-i="date" class="on">日付で入れる</button>
+        <button data-i="fy">年度で入れる</button>
+      </div>
+      <input type="date" id="dIn">
+      <select id="fyIn" class="hide"></select>
+      <div class="hint" id="modeHint">その年度の事務が終わった（綴じ終わった）日を入れます。</div>
+    </div>
+    <div class="card res" id="res"></div>
+  </section>
+
+  <!-- ③ -->
+  <section id="t3" class="hide">
+    <div class="card">
+      <h2>この年度に廃棄できるのは？</h2>
+      <select id="fyNow"></select>
+      <div id="nowRes" style="margin-top:10px"></div>
+    </div>
+  </section>
+</main>
+<footer>
+  <p>・数え方：完結した日の属する年度の翌年度4月1日から（暦年のものは翌年1月1日から）。文書事務の手引（R3.11）・公文書管理規則第9条。</p>
+  <p>・台帳に綴じてある書類は常用文書。台帳から抜いた（使わなくなった）時点から保存期間を数えます。</p>
+  <p>・旧基準で綴じた書類に新基準を当てはめてよいか（経過措置）は、消防総務課に確認してください。</p>
+  <p>・廃棄は消防総務課長に報告してから（消防文書取扱規程第17条）。機密は機密ごみ。</p>
+  <p>・「削除」の書類の行き先（条例の届出関係文書3年）は推測です。</p>
+</footer>
+
+<script>
+// ===== データ（ファイル基準表 新・旧） =====
+// c:コード n:ファイル名 y:新年数 k:区分(fy/cy) o:旧年数(null=新設) ok:旧名(違うとき) kw:探す言葉 del:削除
+const D=[
+ {c:"VV209040-001",n:"圧縮アセチレン等の貯蔵又は取扱い開始（廃止）届出書",y:3,o:30,kw:"アセチレン 圧縮 ガス"},
+ {c:"VV209050-001",n:"査察計画綴",y:5,o:3,kw:"査察計画 計画"},
+ {c:"VV209050-002",n:"防火対象物立入検査結果報告・通知書",y:30,o:30,ok:"通知書",kw:"立入検査 査察結果 結果通知 通知書 結果報告"},
+ {c:"VV209050-003",n:"是正（計画）報告書",y:30,o:3,kw:"是正 改修 計画報告 是正報告"},
+ {c:"VV209050-004",n:"予防事務月報",y:5,o:10,kw:"月報"},
+ {c:"VV209050-005",n:"査察関係綴",y:5,o:10,kw:"査察関係 査察"},
+ {c:"VV209050-006",n:"危険物施設立入検査結果報告・通知書",y:30,o:null,kw:"危険物 立入検査 結果通知"},
+ {c:"VV209050-007",n:"危険物施設是正（計画）報告書",y:30,o:null,kw:"危険物 是正"},
+ {c:"VV209050-008",n:"移動タンク貯蔵所における立入検査関連",y:30,o:null,kw:"移動タンク タンクローリー"},
+ {c:"VV209050-009",n:"消防法令適合通知交付申請書",y:30,o:null,kw:"適合通知 旅館 ホテル"},
+ {c:"VV209050-010",n:"風営法検査関係文書",y:10,o:30,ok:"風俗営業施設を含む防火対象物の防火安全対策における関係機関と…",kw:"風営法 風俗営業"},
+ {c:"VV209050-011",n:"防火対象物及び危険物製造所等の査察及び違反処理",y:30,o:3,kw:"違反処理 違反 査察"},
+ {c:"VV209050-012",n:"消防法違反の是正推進に関する会議文書",y:3,o:3,kw:"是正推進 会議"},
+ {c:"VV209050-013",n:"指導・警告・命令簿",y:30,o:30,kw:"警告 命令 指導"},
+ {c:"VV209050-014",n:"防火対象物点検報告の特例認定関係文書",y:10,o:null,kw:"特例 特例認定 優良"},
+ {c:"VV209050-015",n:"防災管理点検報告の特例認定関係文書",y:10,o:null,kw:"特例 特例認定 防災"},
+ {c:"VV209050-016",n:"公表制度関係",y:30,o:null,kw:"公表 違反対象物"},
+ {c:"VV209050-017",n:"表示文書",y:5,o:30,kw:"表示 表示マーク 適マーク"},
+ {c:"VV209050-018",n:"防火対象物実態調査文書綴",y:10,o:30,kw:"実態調査"},
+ {c:"VV209050-019",n:"防火対象物台帳",y:30,o:30,kw:"台帳"},
+ {c:"VV209050-020",n:"松戸市消防立入検査証関係綴",y:30,o:null,kw:"立入検査証 検査証"},
+ {c:"VV209060-001",n:"予防技術検定関係綴",y:5,o:5,kw:"予防技術検定 検定"},
+ {c:"VV209070-001",n:"消防用設備等点検結果報告書",y:5,o:10,kw:"点検報告 設備点検 消防用設備 点検結果"},
+ {c:"VV209080-001",n:"訓練実施届出書",y:3,o:null,kw:"訓練 消防訓練 通知届 防災管理訓練"},
+ {c:"VV209080-002",n:"防火防災管理者選解任届出書",y:3,o:30,ok:"防火管理者選解任届出書",kw:"選任 解任 選任届 防火管理者 防災管理者"},
+ {c:"VV209080-003",n:"消防計画届出書",y:3,o:30,kw:"消防計画 計画届"},
+ {c:"VV209080-004",n:"統括防火防災管理者選解任届出書",y:3,o:30,ok:"共同防火管理協議事項届出書",kw:"統括 共同防火 協議事項"},
+ {c:"VV209080-005",n:"全体の消防計画届出書",y:3,o:null,kw:"全体 全体の消防計画 統括"},
+ {c:"VV209080-006",n:"防火対象物定期点検等綴",y:5,o:30,kw:"定期点検 防火対象物点検 点検報告"},
+ {c:"VV209080-007",n:"防災管理点検等綴",y:5,o:null,kw:"防災管理点検 防災点検"},
+ {c:"VV209080-008",n:"防火管理者資格取得講習会文書綴",y:5,o:5,kw:"講習 講習会"},
+ {c:"VV209080-009",n:"防火管理者資格取得者名簿",y:30,o:30,kw:"名簿 資格取得者"},
+ {c:"VV209080-010",n:"防炎文書",y:3,o:30,kw:"防炎"},
+ {c:"VV209080-011",n:"防炎表示者認定に係る意見書綴",y:30,o:30,kw:"防炎 意見書"},
+ {c:"VV209080-012",n:"防炎表示者認定文書",y:3,o:30,kw:"防炎 表示者"},
+ {c:"VV209080-013",n:"防火管理講習会修了証再交付申請書",y:3,o:30,kw:"修了証 再交付"},
+ {c:"VV2090A0-001",n:"松戸市火災予防条例関係文書（暦年）",y:30,k:"cy",o:30,kw:"条例 暦年"},
+ {c:"VV2090A0-002",n:"松戸市火災予防条例（第48条除く）届出関係文書",y:3,o:30,ok:"松戸市火災予防条例関係文書",kw:"条例 届出 炉 厨房 変電 ネオン 気球 25条 禁止行為 解除承認 露店 催物"},
+ {c:"VV2090A0-003",n:"少量危険物等タンク検査申請書",y:30,o:10,kw:"タンク検査 少量危険物"},
+ {c:"VV2090A0-004",n:"指定催しの指定綴",y:5,o:null,kw:"指定催し 催し 祭り"},
+ {c:"VV2090A0-005",n:"少量危険物・指定可燃物貯蔵取扱い開始（廃止）届出書",y:3,o:30,kw:"少量危険物 指定可燃物 少危"},
+ {c:"（削除）",n:"禁止行為解除承認申請書綴",y:null,o:5,del:1,kw:"25条 禁止行為 解除承認"},
+ {c:"（削除）",n:"ネオン管灯設備設置届出書",y:null,o:30,del:1,kw:"ネオン"},
+ {c:"（削除）",n:"変電設備等設置届出書",y:null,o:30,del:1,kw:"変電 キュービクル 蓄電池"},
+ {c:"（削除）",n:"炉・厨房設備等設置届出書",y:null,o:30,del:1,kw:"炉 厨房 ボイラー"},
+ {c:"（削除）",n:"水素ガス気球設置届出書",y:null,o:10,del:1,kw:"気球 水素"},
+ {c:"（削除）",n:"屋内消火栓操法大会文書綴",y:null,o:10,del:1,kw:"操法 消火栓"},
+];
+D.forEach((d,i)=>{d.i=i;d.k=d.k||"fy";});
+
+// ===== 和暦 =====
+function wa(y){ if(y>=2019) return "R"+(y-2018); if(y>=1989) return "H"+(y-1988); return "S"+(y-1925); }
+function waFY(fy){ return wa(fy)+"年度"; }
+function fyOf(dt){ return dt.getMonth()>=3? dt.getFullYear(): dt.getFullYear()-1; }
+function fromWa(s){ // "R9" → 2027
+  const m=s.match(/^([RHS])(\d+)$/); if(!m) return null;
+  const b={R:2018,H:1988,S:1925}[m[1]]; return b+parseInt(m[2],10);
+}
+
+// ===== 探す =====
+const norm=s=>(s||"").replace(/[\s　・（）()、。,.「」]/g,"").replace(/届け出/g,"届出").replace(/とどけで/g,"届出").toLowerCase();
+function score(d,q){
+  const nq=norm(q); if(!nq) return 0;
+  const hay=norm(d.n+" "+(d.ok||"")+" "+d.kw);
+  if(d.kw.split(' ').some(w=>norm(w)===nq)) return 30-norm(d.n).length*0.02;
+  if(hay.includes(nq)) return 10+(norm(d.n).includes(nq)?5:0)-norm(d.n).length*0.02;
+  // 部分ごと（2文字ずつ）
+  let s=0; for(let i=0;i<nq.length-1;i++){ if(hay.includes(nq.substr(i,2))) s++; }
+  return s/(nq.length-1)>=0.6? s/(nq.length-1)*5:0;
+}
+let selected=null;
+function chgTag(d){
+  if(d.del) return `<span class="chg del">新基準で削除（旧${d.o}年）</span>`;
+  if(d.o==null) return `<span class="chg">新設</span>`;
+  if(d.o===d.y) return `<span class="chg">変更なし</span>`;
+  if(d.y>d.o) return `<span class="chg up">旧${d.o}年→新${d.y}年（長くなった）</span>`;
+  return `<span class="chg">旧${d.o}年→新${d.y}年</span>`;
+}
+function itemHtml(d){
+  const yrs=d.del? `<span class="yrs" style="color:#555">―</span>` : `<span class="yrs">${d.y}年</span>`;
+  let warn="";
+  if(!d.del && d.o!=null && d.y>d.o) warn=`<div class="warn">⚠ 旧基準より長くなりました。旧の年数で捨てないこと。</div>`;
+  if(d.del) warn=`<div class="warn">条例の届出関係文書（VV2090A0-002・3年）に入ると推測（要確認）。</div>`;
+  return `<div class="item ${selected===d?'sel':''}" data-i="${d.i}">
+    <div class="nm">${d.n}</div>
+    <div>${yrs}${chgTag(d)} <span class="muted">${d.k==='cy'?'暦年':'会計年度'}</span></div>
+    <div class="cd">${d.c}${d.ok?'　旧名：'+d.ok:''}</div>${warn}
+    ${d.del?'':'<div class="hint">押すと②で廃棄の時期を計算</div>'}
+  </div>`;
+}
+function render(){
+  const q=document.getElementById("q").value;
+  let arr;
+  if(!norm(q)) arr=D.slice();
+  else arr=D.map(d=>({d,s:score(d,q)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).map(x=>x.d);
+  const L=document.getElementById("list");
+  L.innerHTML = arr.length? (norm(q)?`<div class="muted">${arr.length}件</div>`:`<div class="muted">全${arr.length}件（入力すると絞り込みます）</div>`)+arr.map(itemHtml).join("")
+    : `<div class="card muted">見つかりませんでした。別の言い方で試してください（例：「選任」「点検」「是正」）。</div>`;
+  L.querySelectorAll(".item").forEach(el=>el.onclick=()=>{
+    const d=D[+el.dataset.i]; if(d.del) return;
+    pick(d); tab("t2");
+  });
+}
+document.getElementById("q").addEventListener("input",render);
+
+// ===== 音声 =====
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const mic=document.getElementById("mic");
+if(!SR){ mic.disabled=true; mic.style.opacity=.4; document.getElementById("micHint").textContent="このブラウザでは音声が使えません。文字で入力してください。"; }
+else{
+  let rec=null, on=false;
+  mic.onclick=()=>{
+    if(on){ rec&&rec.stop(); return; }
+    rec=new SR(); rec.lang="ja-JP"; rec.interimResults=false; rec.maxAlternatives=3;
+    rec.onstart=()=>{on=true;mic.classList.add("rec");document.getElementById("micHint").textContent="聞いています…書類の名前をどうぞ";};
+    rec.onend=()=>{on=false;mic.classList.remove("rec");};
+    rec.onerror=e=>{document.getElementById("micHint").textContent="うまく聞き取れませんでした（"+e.error+"）。もう一度どうぞ。";};
+    rec.onresult=e=>{
+      const alts=[...e.results[0]].map(a=>a.transcript);
+      // いちばん多く当たる候補を使う
+      let best=alts[0],bn=-1;
+      alts.forEach(a=>{const n=D.filter(d=>score(d,a)>0).length; if(n>0&&(bn<0||n<bn)){bn=n;best=a;}});
+      document.getElementById("q").value=best.replace(/[。、]$/,"");
+      document.getElementById("micHint").textContent="「"+best+"」で探しました。";
+      render();
+    };
+    rec.start();
+  };
+}
+
+// ===== ② 計算 =====
+let mode="kan", inp="date";
+function pick(d){
+  selected=d;
+  document.getElementById("nYears").value=String(d.y);
+  document.getElementById("kubun").value=d.k;
+  document.getElementById("selBox").innerHTML=`<b>${d.n}</b><br><span class="muted">${d.c}</span>　${chgTag(d)}`;
+  calc(); render();
+}
+function segs(id,attr,cb){
+  document.querySelectorAll("#"+id+" button").forEach(b=>b.onclick=()=>{
+    document.querySelectorAll("#"+id+" button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); cb(b.dataset[attr]);
+  });
+}
+segs("modeSeg","m",m=>{mode=m;
+  document.getElementById("modeHint").textContent= m==="kan"
+   ?"その年度の事務が終わった（綴じ終わった）日を入れます。"
+   :"台帳から抜いた日を入れます。台帳に綴じている間は常用文書なので、抜いた日から数えます。";
+  calc();});
+segs("inSeg","i",i=>{inp=i;
+  document.getElementById("dIn").classList.toggle("hide",i!=="date");
+  document.getElementById("fyIn").classList.toggle("hide",i!=="fy");
+  calc();});
+const today=new Date();
+const dIn=document.getElementById("dIn");
+dIn.value=today.toISOString().slice(0,10);
+const fyIn=document.getElementById("fyIn"), fyNow=document.getElementById("fyNow");
+const curFY=fyOf(today);
+for(let y=curFY+3;y>=1989;y--){
+  const o=`<option value="${y}">${waFY(y)}（${y}年度）</option>`;
+  fyIn.insertAdjacentHTML("beforeend",o); fyNow.insertAdjacentHTML("beforeend",o);
+}
+fyIn.value=String(curFY); fyNow.value=String(curFY);
+["nYears","kubun"].forEach(id=>document.getElementById(id).addEventListener("change",()=>{ if(selected&&(+document.getElementById("nYears").value!==selected.y||document.getElementById("kubun").value!==selected.k)){selected=null;document.getElementById("selBox").innerHTML='<span class="muted">年数を手で選びました（書類の選択を外しました）。</span>';render();} calc();}));
+dIn.addEventListener("change",calc); fyIn.addEventListener("change",calc);
+
+function calc(){
+  const N=+document.getElementById("nYears").value;
+  const k=document.getElementById("kubun").value;
+  const R=document.getElementById("res");
+  let base; // 完結した年度（暦年なら年）
+  if(inp==="date"){
+    if(!dIn.value){R.innerHTML='<span class="muted">日付を入れてください。</span>';return;}
+    const dt=new Date(dIn.value+"T00:00:00");
+    base = k==="fy"? fyOf(dt): dt.getFullYear();
+  }else{
+    base=+fyIn.value;
+  }
+  let startY,startM,endY,endM,dispY,dispM,label;
+  if(k==="fy"){
+    startY=base+1; startM=4;              // 翌年度4/1
+    endY=base+1+N; endM=3;                // N年後の3/31
+    dispY=endY; dispM=4;                  // その4月から
+    label=`${waFY(base)}に完結`;
+  }else{
+    startY=base+1; startM=1;
+    endY=base+N; endM=12;
+    dispY=base+N+1; dispM=1;
+    label=`${wa(base)}年（暦年）に完結`;
+  }
+  const dispFY = k==="fy"? dispY : (dispM>=4?dispY:dispY-1);
+  const left = (()=>{ // 今から何年何か月
+    const now=new Date(); const t=new Date(dispY,dispM-1,1);
+    if(t<=now) return '<span style="color:#1e8449;font-weight:bold">もう廃棄できます</span>';
+    let m=(t.getFullYear()-now.getFullYear())*12+(t.getMonth()-now.getMonth());
+    return `あと 約${Math.floor(m/12)}年${m%12}か月`;
+  })();
+  R.innerHTML=`
+   <div class="muted">${mode==="nuki"?"台帳から抜いた日で計算（抜いた時点が完結）":"受付・完結した日で計算"}・${N}年保存・${k==="fy"?"会計年度":"暦年"}</div>
+   <div class="big">${wa(dispY)}年${dispM}月 から廃棄できます</div>
+   <p>（${dispY}年${dispM}月・${waFY(dispFY)}の廃棄）　${left}</p>
+   <p class="muted">${label} → ${wa(startY)}年${startM}月1日から数える → ${wa(endY)}年${endM}月${endM===3?31:31}日で満了</p>
+   ${selected&&selected.o!=null&&selected.o!==selected.y?`<p class="muted">参考：旧基準（${selected.o}年）なら ${wa(k==="fy"?base+1+selected.o:base+selected.o+1)}年${k==="fy"?4:1}月から廃棄。</p>`:""}
+   ${N>=5?'<p class="muted">5年以上のものは、翌年度1年間は課で保管し、そのあと文書保存箱で文書庫へ。</p>':'<p class="muted">1年・3年のものは、課のロッカーや課の書庫で保管（文書保存箱は原則使わない）。</p>'}`;
+}
+
+// ===== ③ 今年捨てられる =====
+function nowList(){
+  const F=+fyNow.value;
+  const groups={};
+  D.filter(d=>!d.del).forEach(d=>{(groups[d.y+"|"+d.k]=groups[d.y+"|"+d.k]||[]).push(d);});
+  const keys=Object.keys(groups).sort((a,b)=>(+a.split("|")[0])-(+b.split("|")[0]));
+  let h=`<table><tr><th>保存年数</th><th>${waFY(F)}に廃棄できるもの</th></tr>`;
+  keys.forEach(key=>{
+    const [n,k]=key.split("|"); const N=+n;
+    let cond;
+    if(k==="fy"){ const lastFY=F-N-1; cond=`<b>${waFY(lastFY)}以前</b>に完結したもの`; }
+    else{ const lastY=F-N; cond=`<b>${wa(lastY)}年（暦年）以前</b>に完結したもの（${wa(F+1)}年1月から）`; }
+    h+=`<tr><td><b>${N}年</b>${k==="cy"?"（暦年）":""}</td><td>${cond}<div class="muted" style="margin-top:4px">${groups[key].map(d=>d.n).join("、")}</div></td></tr>`;
+  });
+  h+=`</table><p class="muted">台帳に綴じたままの書類は、台帳から抜いた年度で数えます。旧基準で綴じた書類に新基準を使えるかは消防総務課に確認してください。</p>`;
+  document.getElementById("nowRes").innerHTML=h;
+}
+fyNow.addEventListener("change",nowList);
+
+// ===== タブ =====
+function tab(id){
+  document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hide",s.id!==id));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+
+render(); calc(); nowList();
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+"""アプリの動作確認（検索と廃棄時期の計算）。
+使い方: pip install playwright && python -m playwright install chromium && python tests/test_app.py
+"""
+import pathlib, sys
+from playwright.sync_api import sync_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+FAILS = []
+
+def check(label, got, want):
+    ok = want in got
+    print(("OK  " if ok else "NG  ") + f"{label}: {got[:60]!r}")
+    if not ok:
+        FAILS.append(label)
+
+with sync_playwright() as pw:
+    b = pw.chromium.launch()
+    pg = b.new_page(viewport={"width": 390, "height": 844})
+    errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto((ROOT / "index.html").as_uri())
+
+    pg.fill("#q", "選任届")
+    check("検索 選任届", pg.locator("#list .item .nm").first.inner_text(), "防火防災管理者選解任届出書")
+    pg.fill("#q", "是正")
+    check("検索 是正", pg.locator("#list .item .nm").first.inner_text(), "是正（計画）報告書")
+
+    pg.fill("#q", "選任届"); pg.locator("#list .item").first.click()
+    pg.click("#inSeg button[data-i=fy]")
+    pg.select_option("#fyIn", "2027")
+    check("R9年度・3年", pg.inner_text("#res .big"), "R13年4月")
+    pg.select_option("#nYears", "5")
+    check("R9年度・5年", pg.inner_text("#res .big"), "R15年4月")
+    pg.click("#inSeg button[data-i=date]")
+    pg.fill("#dIn", "2027-03-15"); pg.dispatch_event("#dIn", "change")
+    check("2027/3/15（R8年度）・5年", pg.inner_text("#res .big"), "R14年4月")
+    pg.select_option("#kubun", "cy"); pg.select_option("#nYears", "30")
+    check("2027年（暦年）・30年", pg.inner_text("#res .big"), "R40年1月")
+
+    pg.click("nav button[data-tab=t3]")
+    pg.select_option("#fyNow", "2026")
+    t = pg.inner_text("#nowRes")
+    check("R8年度 3年", t, "R4年度以前")
+    check("R8年度 5年", t, "R2年度以前")
+    check("R8年度 10年", t, "H27年度以前")
+
+    check("JSエラーなし", "なし" if not errs else ";".join(errs), "なし")
+    b.close()
+
+if FAILS:
+    print("失敗:", FAILS); sys.exit(1)
+print("すべてOK")
