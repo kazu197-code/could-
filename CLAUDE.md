@@ -8,7 +8,8 @@
 - 直したら最後に「何を変えたか」を短く伝える。
 
 ## ファイル
-- `index.html` … アプリ本体。1ファイルで完結（外部ライブラリ・外部CSSなし）。この形を崩さない。
+- `index.html` … アプリ本体。画面と計算はこの1ファイルで完結（外部ライブラリ・外部CSSなし）。この形を崩さない。
+- `manifest.json`・`sw.js`・`icons/` … Chromeやスマホにインストールするための設定とマーク（書類の箱＋時計）。`sw.js` はオフライン用で、index.html を直したら中の `VER` を1つ上げる。マークを変えるときは `icons/icon.svg` を直してPNGを作り直す。
 - `deploy.sh` … Netlifyへ本番公開する。
 - `tests/test_app.py` … 動作確認。直したら必ず実行して「すべてOK」を確認する。
 - `netlify.toml` … 公開設定（ビルドなし、index.html をそのまま公開）。

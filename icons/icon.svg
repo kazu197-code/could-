@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#b3261e"/>
+  <!-- 書類の箱 -->
+  <rect x="128" y="150" width="224" height="48" rx="8" fill="#fff"/>
+  <path d="M142 206h196v148a10 10 0 0 1-10 10H152a10 10 0 0 1-10-10z" fill="#fff"/>
+  <rect x="196" y="234" width="88" height="20" rx="10" fill="#b3261e"/>
+  <rect x="166" y="282" width="90" height="10" rx="5" fill="#f2c7c3"/>
+  <rect x="166" y="306" width="70" height="10" rx="5" fill="#f2c7c3"/>
+  <!-- 時計 -->
+  <circle cx="338" cy="338" r="68" fill="#b3261e"/>
+  <circle cx="338" cy="338" r="56" fill="#fff"/>
+  <path d="M338 300v40l26 16" fill="none" stroke="#1f5fa8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="338" cy="340" r="7" fill="#1f5fa8"/>
+</svg>

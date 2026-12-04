@@ -44,6 +44,15 @@ with sync_playwright() as pw:
     check("R8年度 5年", t, "R2年度以前")
     check("R8年度 10年", t, "H27年度以前")
 
+    # インストール用の設定
+    import json
+    man = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
+    sizes = {i["sizes"] for i in man["icons"]}
+    check("マニフェスト マーク192/512", "あり" if {"192x192", "512x512"} <= sizes else "なし", "あり")
+    check("マニフェスト マークのファイル", "あり" if all((ROOT / i["src"]).exists() for i in man["icons"]) else "なし", "あり")
+    check("マニフェスト 表示", man["display"], "standalone")
+    check("index.html にマニフェスト", pg.get_attribute("link[rel=manifest]", "href") or "", "manifest.json")
+
     check("JSエラーなし", "なし" if not errs else ";".join(errs), "なし")
     b.close()
 

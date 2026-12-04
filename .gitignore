@@ -1,4 +1,4 @@
 .deploy/
 __pycache__/
-*.png
+/*.png
 node_modules/
