@@ -44,6 +44,17 @@ with sync_playwright() as pw:
     check("R8年度 5年", t, "R2年度以前")
     check("R8年度 10年", t, "H27年度以前")
 
+    # 年数ボタン
+    pg.click("nav button[data-tab=t1]"); pg.fill("#q", "")
+    for y in pg.eval_on_selector_all("#ySeg button", "bs=>bs.map(b=>+b.dataset.y).filter(Boolean)"):
+        pg.click(f"#ySeg button[data-y='{y}']")
+        ys = set(pg.eval_on_selector_all("#list .item .yrs", "es=>es.map(e=>e.innerText)"))
+        check(f"年数ボタン {y}年", "OK" if ys == {f"{y}年"} else str(ys), "OK")
+    pg.click("#ySeg button[data-y='3']"); pg.fill("#q", "選任届")
+    check("年数ボタン＋検索", pg.locator("#list .item .nm").first.inner_text(), "防火防災管理者選解任届出書")
+    pg.fill("#q", ""); pg.click("#ySeg button[data-y='0']")
+    check("すべてに戻す", pg.inner_text("#list .muted"), "全")
+
     # スワイプでタブを移る
     def swipe(dx, dy=0):
         pg.evaluate("""([dx,dy])=>{

@@ -70,6 +70,7 @@
         <button class="mic" id="mic" title="声で探す">🎤</button>
       </div>
       <div class="hint" id="micHint">🎤を押して書類の名前を話すと探せます（スマホのChrome・Safari）。</div>
+      <div class="seg" id="ySeg"></div>
     </div>
     <div id="list"></div>
   </section>
@@ -217,13 +218,27 @@ function itemHtml(d){
     ${d.del?'':'<div class="hint">押すと②で廃棄の時期を計算</div>'}
   </div>`;
 }
+// ===== 年数ボタン（表にある年数から自動で作る） =====
+let yFil=0; // 0=すべて
+(function(){
+  const ys=[...new Set(D.filter(d=>!d.del).map(d=>d.y))].sort((a,b)=>a-b);
+  const S=document.getElementById("ySeg");
+  S.innerHTML=[0,...ys].map(y=>`<button data-y="${y}"${y===0?' class="on"':''}>${y?y+"年":"すべて"}</button>`).join("");
+  S.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    yFil=+b.dataset.y;
+    S.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
+    render();
+  });
+})();
+
 function render(){
   const q=document.getElementById("q").value;
   let arr;
   if(!norm(q)) arr=D.slice();
   else arr=D.map(d=>({d,s:score(d,q)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).map(x=>x.d);
+  if(yFil) arr=arr.filter(d=>!d.del&&d.y===yFil);
   const L=document.getElementById("list");
-  L.innerHTML = arr.length? (norm(q)?`<div class="muted">${arr.length}件</div>`:`<div class="muted">全${arr.length}件（入力すると絞り込みます）</div>`)+arr.map(itemHtml).join("")
+  L.innerHTML = arr.length? (yFil?`<div class="muted">${yFil}年保存：${arr.length}件</div>`:norm(q)?`<div class="muted">${arr.length}件</div>`:`<div class="muted">全${arr.length}件（入力すると絞り込みます）</div>`)+arr.map(itemHtml).join("")
     : `<div class="card muted">見つかりませんでした。別の言い方で試してください（例：「選任」「点検」「是正」）。</div>`;
   L.querySelectorAll(".item").forEach(el=>el.onclick=()=>{
     const d=D[+el.dataset.i]; if(d.del) return;
