@@ -21,9 +21,19 @@ with sync_playwright() as pw:
     pg.goto((ROOT / "index.html").as_uri())
 
     pg.fill("#q", "選任届")
-    check("検索 選任届", pg.locator("#list .item .nm").first.inner_text(), "防火防災管理者選解任届出書")
+    check("検索 選任届", pg.locator("#list .item .nm").first.inner_text(), "防火・防災管理者選解任届出書")
     pg.fill("#q", "是正")
     check("検索 是正", pg.locator("#list .item .nm").first.inner_text(), "是正（計画）報告書")
+
+    # 令和6年度ファイル基準表に合わせた確認
+    pg.fill("#q", "査察計画")
+    check("コード 査察計画綴", pg.locator("#list .item").first.inner_text(), "VV209050-013")
+    pg.fill("#q", "操法")
+    check("屋内消火栓操法大会 10年", pg.locator("#list .item").first.inner_text(), "10年")
+    pg.fill("#q", "第48条除く")
+    check("条例関係文書（旧い名前でも探せる）", pg.locator("#list .item .nm").first.inner_text(), "松戸市火災予防条例関係文書")
+    pg.fill("#q", "タンク検査")
+    check("タンク検査申請書綴", pg.locator("#list .item").first.inner_text(), "VV2090A0-001")
 
     pg.fill("#q", "選任届"); pg.locator("#list .item").first.click()
     pg.click("#inSeg button[data-i=fy]")
@@ -51,7 +61,7 @@ with sync_playwright() as pw:
         ys = set(pg.eval_on_selector_all("#list .item .yrs", "es=>es.map(e=>e.innerText)"))
         check(f"年数ボタン {y}年", "OK" if ys == {f"{y}年"} else str(ys), "OK")
     pg.click("#ySeg button[data-y='3']"); pg.fill("#q", "選任届")
-    check("年数ボタン＋検索", pg.locator("#list .item .nm").first.inner_text(), "防火防災管理者選解任届出書")
+    check("年数ボタン＋検索", pg.locator("#list .item .nm").first.inner_text(), "防火・防災管理者選解任届出書")
     pg.fill("#q", ""); pg.click("#ySeg button[data-y='0']")
     check("すべてに戻す", pg.inner_text("#list .muted"), "全")
 
