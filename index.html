@@ -95,8 +95,8 @@
     <div class="card">
       <h2>いつの書類？</h2>
       <div class="seg" id="modeSeg">
-        <button data-m="kan" class="on">受付・完結した日</button>
-        <button data-m="nuki">台帳から抜いた日</button>
+        <button data-m="nuki" class="on">台帳から抜いた日</button>
+        <button data-m="kan">台帳に綴じない書類</button>
       </div>
       <div class="seg" id="inSeg">
         <button data-i="date" class="on">日付で入れる</button>
@@ -104,7 +104,7 @@
       </div>
       <input type="date" id="dIn">
       <select id="fyIn" class="hide"></select>
-      <div class="hint" id="modeHint">その年度の事務が終わった（綴じ終わった）日を入れます。</div>
+      <div class="hint" id="modeHint">台帳から抜いた日を入れます。台帳に綴じている間は常用文書なので、抜いた日から数えます。</div>
     </div>
     <div class="card res" id="res"></div>
   </section>
@@ -275,7 +275,7 @@ else{
 }
 
 // ===== ② 計算 =====
-let mode="kan", inp="date";
+let mode="nuki", inp="date";
 function pick(d){
   selected=d;
   document.getElementById("nYears").value=String(d.y);
@@ -290,7 +290,7 @@ function segs(id,attr,cb){
 }
 segs("modeSeg","m",m=>{mode=m;
   document.getElementById("modeHint").textContent= m==="kan"
-   ?"その年度の事務が終わった（綴じ終わった）日を入れます。"
+   ?"台帳に綴じない書類は、受付・処理が終わった（完結した）日を入れます。"
    :"台帳から抜いた日を入れます。台帳に綴じている間は常用文書なので、抜いた日から数えます。";
   calc();});
 segs("inSeg","i",i=>{inp=i;
@@ -342,7 +342,7 @@ function calc(){
     return `あと 約${Math.floor(m/12)}年${m%12}か月`;
   })();
   R.innerHTML=`
-   <div class="muted">${mode==="nuki"?"台帳から抜いた日で計算（抜いた時点が完結）":"受付・完結した日で計算"}・${N}年保存・${k==="fy"?"会計年度":"暦年"}</div>
+   <div class="muted">${mode==="nuki"?"台帳から抜いた日で計算（抜いた時点が完結）":"受付・処理が終わった日で計算（台帳に綴じない書類）"}・${N}年保存・${k==="fy"?"会計年度":"暦年"}</div>
    <div class="big">${wa(dispY)}年${dispM}月 から廃棄できます</div>
    <p>（${dispY}年${dispM}月・${waFY(dispFY)}の廃棄）　${left}</p>
    <p class="muted">${label} → ${wa(startY)}年${startM}月1日から数える → ${wa(endY)}年${endM}月${endM===3?31:31}日で満了</p>

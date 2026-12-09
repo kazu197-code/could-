@@ -1,5 +1,5 @@
 // オフラインでも開けるようにする。index.html を直したら VER の数字を1つ上げる。
-const VER = "v5";
+const VER = "v6";
 const FILES = ["./", "./index.html", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VER).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

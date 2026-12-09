@@ -37,6 +37,7 @@ with sync_playwright() as pw:
     check("タンク検査申請書綴", pg.locator("#list .item").first.inner_text(), "VV2090A0-001")
 
     pg.fill("#q", "選任届"); pg.locator("#list .item").first.click()
+    check("②の最初は台帳から抜いた日", pg.inner_text("#modeSeg button.on"), "台帳から抜いた日")
     pg.click("#inSeg button[data-i=fy]")
     pg.select_option("#fyIn", "2027")
     check("R9年度・3年", pg.inner_text("#res .big"), "R13年4月")
