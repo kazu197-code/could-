@@ -292,7 +292,7 @@ segs("modeSeg","m",m=>{mode=m;
   document.getElementById("modeHint").textContent= m==="kan"
    ?"台帳に綴じない書類は、受付・処理が終わった（完結した）日を入れます。"
    :"台帳から抜いた日を入れます。台帳に綴じている間は常用文書なので、抜いた日から数えます。";
-  calc();});
+  fillFyIn(); calc();});
 segs("inSeg","i",i=>{inp=i;
   document.getElementById("dIn").classList.toggle("hide",i!=="date");
   document.getElementById("fyIn").classList.toggle("hide",i!=="fy");
@@ -302,11 +302,18 @@ const dIn=document.getElementById("dIn");
 dIn.value=today.toISOString().slice(0,10);
 const fyIn=document.getElementById("fyIn"), fyNow=document.getElementById("fyNow");
 const curFY=fyOf(today);
-for(let y=curFY+3;y>=1989;y--){
-  const o=`<option value="${y}">${waFY(y)}（${y}年度）</option>`;
-  fyIn.insertAdjacentHTML("beforeend",o); fyNow.insertAdjacentHTML("beforeend",o);
+const fyOpt=y=>`<option value="${y}">${waFY(y)}（${y}年度）</option>`;
+for(let y=curFY+3;y>=1989;y--) fyNow.insertAdjacentHTML("beforeend",fyOpt(y));
+fyNow.value=String(curFY);
+// ②の年度：台帳から抜いた日は今年度から30年先まで（さかのぼらない）、綴じない書類は過去も選べる
+function fillFyIn(){
+  const keep=+fyIn.value||curFY; let h="";
+  if(mode==="nuki"){ for(let y=curFY;y<=curFY+30;y++) h+=fyOpt(y); }
+  else{ for(let y=curFY+3;y>=1989;y--) h+=fyOpt(y); }
+  fyIn.innerHTML=h;
+  fyIn.value=String(fyIn.querySelector(`option[value="${keep}"]`)?keep:curFY);
 }
-fyIn.value=String(curFY); fyNow.value=String(curFY);
+fillFyIn();
 ["nYears","kubun"].forEach(id=>document.getElementById(id).addEventListener("change",()=>{ if(selected&&(+document.getElementById("nYears").value!==selected.y||document.getElementById("kubun").value!==selected.k)){selected=null;document.getElementById("selBox").innerHTML='<span class="muted">年数を手で選びました（書類の選択を外しました）。</span>';render();} calc();}));
 dIn.addEventListener("change",calc); fyIn.addEventListener("change",calc);
 

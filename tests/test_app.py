@@ -39,6 +39,14 @@ with sync_playwright() as pw:
     pg.fill("#q", "選任届"); pg.locator("#list .item").first.click()
     check("②の最初は台帳から抜いた日", pg.inner_text("#modeSeg button.on"), "台帳から抜いた日")
     pg.click("#inSeg button[data-i=fy]")
+    opts = pg.eval_on_selector_all("#fyIn option", "os=>os.map(o=>+o.value)")
+    import datetime as _dt
+    _t = _dt.date.today(); cur = _t.year if _t.month >= 4 else _t.year - 1
+    check("抜いた日の年度は今年度から30年先まで", "OK" if opts == list(range(cur, cur + 31)) else f"{opts[:3]}…{opts[-2:]}", "OK")
+    pg.click("#modeSeg button[data-m=kan]")
+    opts2 = pg.eval_on_selector_all("#fyIn option", "os=>os.map(o=>+o.value)")
+    check("綴じない書類は過去も選べる", "OK" if min(opts2) <= 1989 and opts2[0] > opts2[-1] else str(opts2[:3]), "OK")
+    pg.click("#modeSeg button[data-m=nuki]")
     pg.select_option("#fyIn", "2027")
     check("R9年度・3年", pg.inner_text("#res .big"), "R13年4月")
     pg.select_option("#nYears", "5")
