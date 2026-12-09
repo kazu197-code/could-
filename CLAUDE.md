@@ -1,6 +1,6 @@
 # 保存年数・廃棄時期アプリ（自分用）
 
-松戸市消防局 予防課の文書について、保存年数と廃棄できる時期を調べるスマホ用アプリ。持ち主は吉原（自分用）。
+松戸市消防局 予防課の文書について、保存年数と廃棄できる時期を調べるスマホ用アプリ。持ち主は吉原。他の職員にも配る前提で、画面に「非公式・参考用」の表示を出している（消さない）。
 
 ## 返答のしかた
 - 返答はすべて日本語。英語は分からないので使わない。
@@ -30,7 +30,7 @@
 - 廃棄は消防総務課長に報告してから（消防文書取扱規程第17条）。
 
 ## 公開（Netlify）
-- サイト名：yoshihara-hozon-nensu ／ URL：https://yoshihara-hozon-nensu.netlify.app
+- サイト名：hozon-nensu-yobo ／ URL：https://hozon-nensu-yobo.netlify.app
 - 「公開して」「デプロイして」と言われたら：テストを実行 → OKなら、つながっている Netlify の機能（コネクタ）で公開する。トークンは不要。
   - コネクタの deploy-site（siteId: 4b3c0aa6-cb4d-4dee-b3c7-e1e877d9758b）を呼び、出てきたコマンドを、公開するファイルだけ（index.html・manifest.json・sw.js・icons・netlify.toml）を入れたフォルダで実行する。リポジトリ全体は送らない。
 - 予備：コネクタが使えないときだけ `./deploy.sh`。環境変数 `NETLIFY_AUTH_TOKEN`（個人アクセストークン）と `NETLIFY_SITE_ID` が必要。

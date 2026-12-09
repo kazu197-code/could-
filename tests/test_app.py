@@ -20,6 +20,7 @@ with sync_playwright() as pw:
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto((ROOT / "index.html").as_uri())
 
+    check("非公式の表示", pg.inner_text("header"), "非公式・参考用です")
     pg.fill("#q", "選任届")
     check("検索 選任届", pg.locator("#list .item .nm").first.inner_text(), "防火・防災管理者選解任届出書")
     pg.fill("#q", "是正")

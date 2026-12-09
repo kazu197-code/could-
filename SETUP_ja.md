@@ -7,7 +7,7 @@
 - 「テストして」→ 動作確認（tests/test_app.py）
 - 「直して」「〇〇を足して」→ 何をどう変えるかを確認してから作業します
 - 「公開して」→ テストしてから Netlify に公開します（つながっている Netlify の機能を使うので、トークンはいりません）
-- 公開先：https://yoshihara-hozon-nensu.netlify.app
+- 公開先：https://hozon-nensu-yobo.netlify.app
 
 ## スマホ・パソコンに入れる
 - Android：Chromeで公開先を開き、メニュー（︙）→「アプリをインストール」または「ホーム画面に追加」
