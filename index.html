@@ -305,10 +305,10 @@ const curFY=fyOf(today);
 const fyOpt=y=>`<option value="${y}">${waFY(y)}（${y}年度）</option>`;
 for(let y=curFY+3;y>=1989;y--) fyNow.insertAdjacentHTML("beforeend",fyOpt(y));
 fyNow.value=String(curFY);
-// ②の年度：台帳から抜いた日は今年度から30年先まで（さかのぼらない）、綴じない書類は過去も選べる
+// ②の年度：台帳から抜いた日は30年先（上）〜今年度（下）。さかのぼらない、綴じない書類は過去も選べる
 function fillFyIn(){
   const keep=+fyIn.value||curFY; let h="";
-  if(mode==="nuki"){ for(let y=curFY;y<=curFY+30;y++) h+=fyOpt(y); }
+  if(mode==="nuki"){ for(let y=curFY+30;y>=curFY;y--) h+=fyOpt(y); }
   else{ for(let y=curFY+3;y>=1989;y--) h+=fyOpt(y); }
   fyIn.innerHTML=h;
   fyIn.value=String(fyIn.querySelector(`option[value="${keep}"]`)?keep:curFY);

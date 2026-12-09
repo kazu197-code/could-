@@ -42,7 +42,7 @@ with sync_playwright() as pw:
     opts = pg.eval_on_selector_all("#fyIn option", "os=>os.map(o=>+o.value)")
     import datetime as _dt
     _t = _dt.date.today(); cur = _t.year if _t.month >= 4 else _t.year - 1
-    check("抜いた日の年度は今年度から30年先まで", "OK" if opts == list(range(cur, cur + 31)) else f"{opts[:3]}…{opts[-2:]}", "OK")
+    check("抜いた日の年度は30年先（上）〜今年度（下）", "OK" if opts == list(range(cur + 30, cur - 1, -1)) and pg.input_value("#fyIn") != "" else f"{opts[:3]}…{opts[-2:]}", "OK")
     pg.click("#modeSeg button[data-m=kan]")
     opts2 = pg.eval_on_selector_all("#fyIn option", "os=>os.map(o=>+o.value)")
     check("綴じない書類は過去も選べる", "OK" if min(opts2) <= 1989 and opts2[0] > opts2[-1] else str(opts2[:3]), "OK")
