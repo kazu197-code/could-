@@ -1,7 +1,7 @@
 {
-  "name": "保存年数・廃棄時期（予防課 第4分類）",
+  "name": "保存年数・廃棄時期（令和6年度 ファイル基準表）",
   "short_name": "保存年数",
-  "description": "予防課の文書の保存年数と廃棄できる時期を調べる",
+  "description": "消防局の文書（予防・警防・総務の一部）の保存年数と廃棄できる時期を調べる",
   "lang": "ja",
   "id": "/",
   "start_url": "/",
@@ -10,9 +10,29 @@
   "background_color": "#f4f6fa",
   "theme_color": "#1f5fa8",
   "icons": [
-    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

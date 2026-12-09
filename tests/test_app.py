@@ -75,6 +75,31 @@ with sync_playwright() as pw:
     pg.fill("#q", ""); pg.click("#ySeg button[data-y='0']")
     check("すべてに戻す", pg.inner_text("#list .muted"), "全")
 
+    # 全160件・分類ボタン
+    pg.click("nav button[data-tab=t1]"); pg.fill("#q", ""); pg.click("#ySeg button[data-y='0']")
+    n_all = pg.evaluate("D.filter(d=>!d.del).length")
+    check("書類は160件", str(n_all), "160")
+    for g, want in [("予防", 100), ("警防", 31), ("総務", 29)]:
+        pg.click(f"#gSeg button[data-g='{g}']")
+        gs = set(pg.eval_on_selector_all("#list .item .cd", "es=>es.map(e=>e.innerText.split('　')[0])"))
+        cnt = pg.evaluate(f"D.filter(d=>!d.del&&d.g==='{g}').length")
+        check(f"分類 {g}", "OK" if gs == {g} and cnt == want else f"{gs} {cnt}", "OK")
+    pg.click("#gSeg button[data-g='']")
+    pg.fill("#q", "火災調査報告書")
+    check("検索 火災調査報告書", pg.locator("#list .item").first.inner_text(), "VV209090-002")
+    pg.fill("#q", "受援計画")
+    check("検索 警防 受援計画 30年", pg.locator("#list .item").first.inner_text(), "30年")
+    pg.fill("#q", "")
+    check("年数ボタンに1年", pg.inner_text("#ySeg"), "1年")
+    pg.click("#ySeg button[data-y='1']")
+    check("1年の書類", pg.locator("#list .item .yrs").first.inner_text(), "1年")
+    pg.click("#ySeg button[data-y='0']")
+    pg.click("nav button[data-tab=t3]"); pg.select_option("#gNow", "警防")
+    t = pg.inner_text("#nowRes")
+    check("③ 分類で絞る", "OK" if "受援計画" in t and "査察計画綴" not in t else t[:80], "OK")
+    pg.select_option("#gNow", "")
+    pg.click("nav button[data-tab=t1]")
+
     # スワイプでタブを移る
     def swipe(dx, dy=0):
         pg.evaluate("""([dx,dy])=>{

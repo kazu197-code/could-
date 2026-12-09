@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>保存年数・廃棄時期（予防課 第4分類）</title>
+<title>保存年数・廃棄時期（令和6年度 ファイル基準表）</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1f5fa8">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
@@ -55,7 +55,7 @@
 <body>
 <header>
   <h1>保存年数・廃棄時期</h1>
-  <p>予防課 第4分類（VV2090）令和6年度 ファイル基準表より</p>
+  <p>令和6年度 ファイル基準表（予防・警防・総務の一部）より・全160件</p>
   <p class="unoff">非公式・参考用です。最終確認はファイル基準表と消防総務課で行ってください。</p>
 </header>
 <nav>
@@ -72,6 +72,7 @@
         <button class="mic" id="mic" title="声で探す">🎤</button>
       </div>
       <div class="hint" id="micHint">🎤を押して書類の名前を話すと探せます（スマホのChrome・Safari）。</div>
+      <div class="seg" id="gSeg"><button data-g="" class="on">すべて</button><button data-g="予防">予防</button><button data-g="警防">警防</button><button data-g="総務">総務</button></div>
       <div class="seg" id="ySeg"></div>
     </div>
     <div id="list"></div>
@@ -113,7 +114,7 @@
   <section id="t3" class="hide">
     <div class="card">
       <h2>この年度に廃棄できるのは？</h2>
-      <select id="fyNow"></select>
+      <div class="row"><select id="fyNow"></select><select id="gNow" style="flex:0 0 7.5em"><option value="">すべて</option><option>予防</option><option>警防</option><option>総務</option></select></div>
       <div id="nowRes" style="margin-top:10px"></div>
     </div>
   </section>
@@ -123,6 +124,7 @@
   <p>・台帳に綴じてある書類は常用文書。台帳から抜いた（使わなくなった）時点から保存期間を数えます。</p>
   <p>・旧基準で綴じた書類に新基準を当てはめてよいか（経過措置）は、消防総務課に確認してください。</p>
   <p>・廃棄は消防総務課長に報告してから（消防文書取扱規程第17条）。機密は機密ごみ。</p>
+  <p>・総務（VV1000）は基準表の途中の頁からのため一部だけです。「旧→新」の比べ表示は予防の旧基準表がある書類だけです。</p>
   <p>・「削除」の書類の行き先（松戸市火災予防条例関係文書3年）は推測です。</p>
 </footer>
 
@@ -177,7 +179,130 @@ const D=[
  {c:"（削除）",n:"炉・厨房設備等設置届出書",y:null,o:30,del:1,kw:"炉 厨房 ボイラー"},
  {c:"（削除）",n:"水素ガス気球設置届出書",y:null,o:10,del:1,kw:"気球 水素"},
  {c:"VV209080-002",n:"屋内消火栓操法大会文書綴",y:10,o:10,kw:"操法 消火栓 操法大会"},
+ // ↓ 令和6年度ファイル基準表のその他の書類（旧基準表なし＝o を持たない）
+ {c:"VV100070-010",n:"松戸市中核市移行検討委員会",y:5,kw:""},
+ {c:"VV100070-011",n:"紺綬褒章綴",y:30,kw:""},
+ {c:"VV100070-012",n:"起案関係",y:5,kw:""},
+ {c:"VV100070-013",n:"放射能対策協議会",y:5,kw:""},
+ {c:"VV100070-014",n:"男女共同参画関係",y:3,kw:""},
+ {c:"VV100070-015",n:"ホームレス対策会議関係",y:3,kw:""},
+ {c:"VV100080-001",n:"広報関係綴",y:10,kw:""},
+ {c:"VV100080-002",n:"消防年報綴",y:5,kw:""},
+ {c:"VV1000AA-001",n:"県・国関係",y:3,kw:""},
+ {c:"VV1000AA-002",n:"市役所関係",y:3,kw:""},
+ {c:"VV1000AA-003",n:"消防局関係",y:3,kw:""},
+ {c:"VV1000AA-004",n:"雑件",y:1,kw:""},
+ {c:"VV1000AA-005",n:"文書管理綴",y:3,kw:""},
+ {c:"VV1000AA-006",n:"例月給与関係",y:3,kw:""},
+ {c:"VV1000AA-007",n:"資金前渡整理簿",y:5,kw:""},
+ {c:"VV1000AA-008",n:"研修関係",y:3,kw:""},
+ {c:"VV1000AA-009",n:"起案関係",y:3,kw:""},
+ {c:"VV1000AA-010",n:"安全衛生委員会関係",y:3,kw:""},
+ {c:"VV1000AA-011",n:"消防職員委員会綴",y:3,kw:""},
+ {c:"VV1000AA-012",n:"車両主任関係",y:3,kw:""},
+ {c:"VV1000AA-013",n:"会議日程・議会日程",y:3,kw:""},
+ {c:"VV1000AA-014",n:"休暇等各種届出書綴",y:3,kw:""},
+ {c:"VV1000AA-015",n:"被服等整理簿",y:3,kw:""},
+ {c:"VV1000AA-016",n:"通勤届け及び認定簿",y:3,kw:""},
+ {c:"VV1000AA-017",n:"個人番号制度事務関係",y:3,kw:""},
+ {c:"VV1000AA-018",n:"執務資料",y:5,kw:""},
+ {c:"VV1000AA-019",n:"他市消防関係",y:3,kw:""},
+ {c:"VV1000AA-020",n:"消防職員親睦会綴",y:1,kw:""},
+ {c:"VV1000AA-021",n:"入庁管理簿",y:1,kw:""},
+ {c:"VV209000-001",n:"仮使用承認申請回答審査書綴",y:10,kw:""},
+ {c:"VV209000-002",n:"確認申請消防審査資料書綴（建築物）",y:10,kw:""},
+ {c:"VV209000-003",n:"確認申請消防同意受付簿",y:10,kw:""},
+ {c:"VV209000-004",n:"許可申請消防審査資料書綴",y:10,kw:""},
+ {c:"VV209000-005",n:"計画通知消防審査書綴",y:10,kw:""},
+ {c:"VV209000-006",n:"建築基準法第９３条第３項通知書綴",y:10,kw:""},
+ {c:"VV209000-007",n:"確認申請消防審査資料書綴",y:10,kw:""},
+ {c:"VV209000-008",n:"建築事務月報",y:10,kw:""},
+ {c:"VV209000-009",n:"消防法令適合通知書交付申請書綴",y:10,kw:""},
+ {c:"VV209010-001",n:"消防用設備等設置検査報告書綴",y:30,kw:""},
+ {c:"VV209010-002",n:"消防法施行令第３２条申請検査報告書綴",y:30,kw:""},
+ {c:"VV209010-003",n:"消防用設備等",y:1,kw:""},
+ {c:"VV209020-001",n:"防火対象物使用開始検査報告書綴",y:30,kw:""},
+ {c:"VV209020-002",n:"防火対象物の使用開始",y:30,kw:""},
+ {c:"VV209020-003",n:"防火対象物使用開始届出書",y:30,kw:""},
+ {c:"VV209030-001",n:"危険物施設ファイル",y:30,kw:""},
+ {c:"VV209030-002",n:"危険物製造所等の許認可及び火災の予防措置",y:3,kw:""},
+ {c:"VV209030-003",n:"完成検査前検査申請書綴",y:30,kw:""},
+ {c:"VV209030-004",n:"危険物仮貯蔵仮取扱承認申請書綴",y:3,kw:""},
+ {c:"VV209030-005",n:"危険物仮使用承認申請書綴",y:3,kw:""},
+ {c:"VV209030-006",n:"危険物製造所等廃止届出・許可事項中止届出綴",y:30,kw:""},
+ {c:"VV209030-007",n:"危険物事故調査報告書",y:30,kw:""},
+ {c:"VV209030-008",n:"事故防止・指導文書",y:10,kw:""},
+ {c:"VV209030-009",n:"危険物施設一覧表",y:30,kw:""},
+ {c:"VV209030-010",n:"危険物規制関係例規・運用基準綴",y:30,kw:""},
+ {c:"VV209030-011",n:"危険物規制事務調査表",y:5,kw:""},
+ {c:"VV209030-012",n:"危険物関係綴",y:5,kw:""},
+ {c:"VV209030-013",n:"危険物手数料条例関係",y:30,k:"cy",kw:""},
+ {c:"VV209040-002",n:"高圧ガス、毒物、劇物等の火災の予防措置",y:3,kw:""},
+ {c:"VV209040-003",n:"液化石油ガス販売事業所一覧表",y:3,kw:""},
+ {c:"VV209040-004",n:"意見書交付申請書綴",y:30,kw:""},
+ {c:"VV209040-005",n:"意見書交付台帳",y:30,kw:""},
+ {c:"VV209040-006",n:"液化石油ガス通報文書",y:30,kw:""},
+ {c:"VV209040-007",n:"液化石油ガス等文書",y:3,kw:""},
+ {c:"VV209090-001",n:"火災原因調査体制関係",y:5,kw:""},
+ {c:"VV209090-002",n:"火災調査報告書綴",y:30,kw:""},
+ {c:"VV209090-003",n:"火災報告綴",y:10,kw:""},
+ {c:"VV209090-004",n:"火災証明書綴",y:10,kw:""},
+ {c:"VV209090-005",n:"火災原因調査執務資料",y:10,kw:""},
+ {c:"VV209090-006",n:"火災原因調査実務講座文書",y:3,kw:""},
+ {c:"VV209090-007",n:"千葉県火災原因調査担当者会議文書",y:5,kw:""},
+ {c:"VV209090-008",n:"鑑識・鑑定",y:30,kw:""},
+ {c:"VV209090-009",n:"松戸市の火災概要・鑑識鑑定実施結果綴",y:10,kw:""},
+ {c:"VV2090AA-001",n:"業務適正化に関する文書綴",y:3,kw:""},
+ {c:"VV2090AA-002",n:"庶務関係",y:1,kw:""},
+ {c:"VV2090AA-003",n:"情報公開文書",y:30,kw:""},
+ {c:"VV2090AA-004",n:"例規関係（暦年）",y:30,k:"cy",kw:""},
+ {c:"VV2090AA-005",n:"入庁管理簿",y:1,kw:""},
+ {c:"VV2090D0-009",n:"補助金関係",y:10,kw:""},
+ {c:"VV2090E0-001",n:"指導月報綴",y:1,kw:""},
+ {c:"VV2090E0-002",n:"婦人防火全国大会",y:3,kw:""},
+ {c:"VV2090E0-003",n:"文化財防火デー綴",y:3,kw:""},
+ {c:"VV2090E0-004",n:"火災予防運動",y:5,kw:""},
+ {c:"VV2090E0-005",n:"住宅防火対策",y:5,kw:""},
+ {c:"VV2090E0-006",n:"防火指導月報",y:1,kw:""},
+ {c:"VV2090E0-007",n:"防火防災の市民指導",y:5,kw:""},
+ {c:"VV2090E0-008",n:"予防広報関係",y:1,kw:""},
+ {c:"VV2090G0-005",n:"指導・警告・命令簿（暦年）",y:30,k:"cy",kw:""},
+ {c:"VV309000-001",n:"警備・警戒文書",y:3,kw:""},
+ {c:"VV309000-002",n:"各種災害対応関係文書",y:3,kw:""},
+ {c:"VV309000-003",n:"松戸市総合防災訓練",y:10,kw:""},
+ {c:"VV309000-004",n:"震災対策訓練",y:3,kw:""},
+ {c:"VV309000-005",n:"特殊災害アドバイザー",y:10,kw:""},
+ {c:"VV309000-006",n:"ＲＩ関係",y:30,kw:""},
+ {c:"VV309000-007",n:"国民保護法・緊急テロ対策関係",y:30,kw:""},
+ {c:"VV309000-008",n:"放射性同位元素等取扱事業関係",y:30,kw:""},
+ {c:"VV309000-009",n:"防災ライフライン関係",y:5,kw:""},
+ {c:"VV309000-010",n:"急傾斜地崩壊危険区域指定",y:30,kw:""},
+ {c:"VV309000-011",n:"緊急災害時における山砂提供業者",y:3,kw:""},
+ {c:"VV309000-012",n:"地震防災緊急事業",y:30,kw:""},
+ {c:"VV309000-013",n:"松戸市防災会議",y:10,kw:""},
+ {c:"VV309000-014",n:"松戸市消防局受援計画",y:30,kw:""},
+ {c:"VV309000-015",n:"指揮指令管制関係",y:5,kw:""},
+ {c:"VV309010-001",n:"訓令・例規関係文書",y:30,kw:""},
+ {c:"VV309010-002",n:"江戸川河川敷専用許可書",y:10,kw:""},
+ {c:"VV309010-003",n:"会議録",y:5,kw:""},
+ {c:"VV309020-001",n:"車両登録・廃棄及び贈与関係",y:3,kw:""},
+ {c:"VV309020-002",n:"機械器具損傷事故及び廃棄文書",y:3,kw:""},
+ {c:"VV309020-003",n:"緊急自動車の届出申請",y:5,kw:""},
+ {c:"VV309020-004",n:"小型船舶検査関係",y:5,kw:""},
+ {c:"VV309020-005",n:"梯子保守点検報告書",y:5,kw:""},
+ {c:"VV309020-006",n:"補助金関係文書",y:5,kw:""},
+ {c:"VV309020-007",n:"石油貯蔵施設立地対策等補助金綴",y:5,kw:""},
+ {c:"VV309020-008",n:"仕様書完成図・承認綴",y:10,kw:""},
+ {c:"VV309020-009",n:"松戸市消防局用自動車等燃料供給契約",y:5,kw:""},
+ {c:"VV309020-010",n:"松戸市消防局用天然ガス自動車等燃料供給契約",y:5,kw:""},
+ {c:"VV309020-011",n:"車両・装備関係綴",y:5,kw:""},
+ {c:"VV309020-012",n:"交通事故関係",y:10,kw:""},
+ {c:"VV309020-013",n:"通行禁止道路通行許可申請",y:5,kw:""},
 ];
+// 分類（コードの頭で決める）。並びはコード順、削除は最後
+const GRP={"VV20":"予防","VV30":"警防","VV10":"総務"};
+D.forEach(d=>{d.g=d.del?"予防":(GRP[d.c.slice(0,4)]||"");});
+D.sort((a,b)=>(a.del?1:0)-(b.del?1:0)||(a.del?0:a.c.localeCompare(b.c)));
 D.forEach((d,i)=>{d.i=i;d.k=d.k||"fy";});
 
 // ===== 和暦 =====
@@ -193,7 +318,7 @@ function fromWa(s){ // "R9" → 2027
 const norm=s=>(s||"").replace(/[\s　・（）()、。,.「」]/g,"").replace(/届け出/g,"届出").replace(/とどけで/g,"届出").toLowerCase();
 function score(d,q){
   const nq=norm(q); if(!nq) return 0;
-  const hay=norm(d.n+" "+(d.ok||"")+" "+d.kw);
+  const hay=norm(d.n+" "+(d.ok||"")+" "+d.kw+" "+d.g);
   if(d.kw.split(' ').some(w=>norm(w)===nq)) return 30-norm(d.n).length*0.02;
   if(hay.includes(nq)) return 10+(norm(d.n).includes(nq)?5:0)-norm(d.n).length*0.02;
   // 部分ごと（2文字ずつ）
@@ -203,6 +328,7 @@ function score(d,q){
 let selected=null;
 function chgTag(d){
   if(d.del) return `<span class="chg del">新基準で削除（旧${d.o}年）</span>`;
+  if(!("o" in d)) return "";
   if(d.o==null) return `<span class="chg">新設</span>`;
   if(d.o===d.y) return `<span class="chg">変更なし</span>`;
   if(d.y>d.o) return `<span class="chg up">旧${d.o}年→新${d.y}年（長くなった）</span>`;
@@ -216,12 +342,18 @@ function itemHtml(d){
   return `<div class="item ${selected===d?'sel':''}" data-i="${d.i}">
     <div class="nm">${d.n}</div>
     <div>${yrs}${chgTag(d)} <span class="muted">${d.k==='cy'?'暦年':'会計年度'}</span></div>
-    <div class="cd">${d.c}${d.ok?'　旧名：'+d.ok:''}</div>${warn}
+    <div class="cd">${d.g?d.g+"　":""}${d.c}${d.ok?'　旧名：'+d.ok:''}</div>${warn}
     ${d.del?'':'<div class="hint">押すと②で廃棄の時期を計算</div>'}
   </div>`;
 }
 // ===== 年数ボタン（表にある年数から自動で作る） =====
 let yFil=0; // 0=すべて
+let gFil=""; // ""=すべて、予防・警防・総務
+document.querySelectorAll("#gSeg button").forEach(b=>b.onclick=()=>{
+  gFil=b.dataset.g;
+  document.querySelectorAll("#gSeg button").forEach(x=>x.classList.toggle("on",x===b));
+  render();
+});
 (function(){
   const ys=[...new Set(D.filter(d=>!d.del).map(d=>d.y))].sort((a,b)=>a-b);
   const S=document.getElementById("ySeg");
@@ -238,6 +370,7 @@ function render(){
   let arr;
   if(!norm(q)) arr=D.slice();
   else arr=D.map(d=>({d,s:score(d,q)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).map(x=>x.d);
+  if(gFil) arr=arr.filter(d=>d.g===gFil);
   if(yFil) arr=arr.filter(d=>!d.del&&d.y===yFil);
   const L=document.getElementById("list");
   L.innerHTML = arr.length? (yFil?`<div class="muted">${yFil}年保存：${arr.length}件</div>`:norm(q)?`<div class="muted">${arr.length}件</div>`:`<div class="muted">全${arr.length}件（入力すると絞り込みます）</div>`)+arr.map(itemHtml).join("")
@@ -359,9 +492,9 @@ function calc(){
 
 // ===== ③ 今年捨てられる =====
 function nowList(){
-  const F=+fyNow.value;
+  const F=+fyNow.value, G=document.getElementById("gNow").value;
   const groups={};
-  D.filter(d=>!d.del).forEach(d=>{(groups[d.y+"|"+d.k]=groups[d.y+"|"+d.k]||[]).push(d);});
+  D.filter(d=>!d.del&&(!G||d.g===G)).forEach(d=>{(groups[d.y+"|"+d.k]=groups[d.y+"|"+d.k]||[]).push(d);});
   const keys=Object.keys(groups).sort((a,b)=>(+a.split("|")[0])-(+b.split("|")[0]));
   let h=`<table><tr><th>保存年数</th><th>${waFY(F)}に廃棄できるもの</th></tr>`;
   keys.forEach(key=>{
@@ -374,7 +507,7 @@ function nowList(){
   h+=`</table><p class="muted">台帳に綴じたままの書類は、台帳から抜いた年度で数えます。旧基準で綴じた書類に新基準を使えるかは消防総務課に確認してください。</p>`;
   document.getElementById("nowRes").innerHTML=h;
 }
-fyNow.addEventListener("change",nowList);
+fyNow.addEventListener("change",nowList); document.getElementById("gNow").addEventListener("change",nowList);
 
 // ===== タブ =====
 function tab(id){
