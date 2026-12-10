@@ -49,6 +49,9 @@
   th{background:#eef2f8}
   .hide{display:none}
   h2{font-size:16px;margin:0 0 8px;color:var(--main)}
+  .sort{margin-top:8px;padding:8px 10px;border-radius:8px;background:#eef4fc;font-size:17px}
+  .bigc{font-size:20px;font-weight:bold;color:var(--red)}
+  tr.wait td{background:#fde8e6}
   footer{font-size:12px;color:var(--sub);padding:8px 16px 30px;max-width:680px;margin:0 auto}
 </style>
 </head>
@@ -62,6 +65,7 @@
   <button data-tab="t1" class="on">① 年数を調べる</button>
   <button data-tab="t2">② 廃棄はいつ？</button>
   <button data-tab="t3">③ 今年捨てられる</button>
+  <button data-tab="t4">④ 仕分け早見表</button>
 </nav>
 <main>
   <!-- ① -->
@@ -94,18 +98,14 @@
       </div>
     </div>
     <div class="card">
-      <h2>いつの書類？</h2>
-      <div class="seg" id="modeSeg">
-        <button data-m="nuki" class="on">台帳から抜いた日</button>
-        <button data-m="kan">台帳に綴じない書類</button>
-      </div>
+      <h2>受付はいつ？</h2>
       <div class="seg" id="inSeg">
-        <button data-i="date" class="on">日付で入れる</button>
-        <button data-i="fy">年度で入れる</button>
+        <button data-i="date" class="on">受付日（日付）</button>
+        <button data-i="fy">受付年度</button>
       </div>
       <input type="date" id="dIn">
       <select id="fyIn" class="hide"></select>
-      <div class="hint" id="modeHint">台帳から抜いた日を入れます。台帳に綴じている間は常用文書なので、抜いた日から数えます。</div>
+      <div class="hint" id="modeHint">受付印の日を入れます。台帳に綴じていた書類も、受付日から数えます。</div>
     </div>
     <div class="card res" id="res"></div>
   </section>
@@ -118,10 +118,25 @@
       <div id="nowRes" style="margin-top:10px"></div>
     </div>
   </section>
+  <!-- ④ -->
+  <section id="t4" class="hide">
+    <div class="card">
+      <h2>仕分け早見表</h2>
+      <div class="row"><span style="white-space:nowrap">今年度</span><select id="fyBox"></select></div>
+      <div id="boxRes" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <h2>箱の考え方</h2>
+      <p>・1年・3年・5年保存は「廃棄年度ごとの箱」に入れる（3年と5年で廃棄が同じ年なら同じ箱）。</p>
+      <p>・10年・30年保存は1箱ずつにして、中を廃棄年度の仕切りで分ける。</p>
+      <p>・毎年4月に「廃棄待ち」と「今年の廃棄年度の箱（仕切り）」を、消防総務課長に報告してから捨てる。</p>
+      <p class="muted">暦年の書類（4件・30年）は受付した年で数え、廃棄できる1月の次の4月の箱に入れる。</p>
+    </div>
+  </section>
 </main>
 <footer>
   <p>・数え方：完結した日の属する年度の翌年度4月1日から（暦年のものは翌年1月1日から）。文書事務の手引（R3.11）・公文書管理規則第9条。</p>
-  <p>・台帳に綴じてある書類は常用文書。台帳から抜いた（使わなくなった）時点から保存期間を数えます。</p>
+  <p>・台帳に綴じた届出書も往復文書なので、完結日は受付日（受付印の日）。台帳で使っている間は公文書管理規則第10条第2項で保存期間を延長している扱いで、台帳から抜いたら、受付日から数えた期間が過ぎていれば廃棄できます（消防総務課に確認済み）。</p>
   <p>・旧基準で綴じた書類に新基準を当てはめてよいか（経過措置）は、消防総務課に確認してください。</p>
   <p>・廃棄は消防総務課長に報告してから（消防文書取扱規程第17条）。機密は機密ごみ。</p>
   <p>・総務（VV1000）は基準表の途中の頁からのため一部だけです。「旧→新」の比べ表示は予防の旧基準表がある書類だけです。</p>
@@ -408,7 +423,7 @@ else{
 }
 
 // ===== ② 計算 =====
-let mode="nuki", inp="date";
+let inp="date";
 function pick(d){
   selected=d;
   document.getElementById("nYears").value=String(d.y);
@@ -421,11 +436,6 @@ function segs(id,attr,cb){
     document.querySelectorAll("#"+id+" button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); cb(b.dataset[attr]);
   });
 }
-segs("modeSeg","m",m=>{mode=m;
-  document.getElementById("modeHint").textContent= m==="kan"
-   ?"台帳に綴じない書類は、受付・処理が終わった（完結した）日を入れます。"
-   :"台帳から抜いた日を入れます。台帳に綴じている間は常用文書なので、抜いた日から数えます。";
-  fillFyIn(); calc();});
 segs("inSeg","i",i=>{inp=i;
   document.getElementById("dIn").classList.toggle("hide",i!=="date");
   document.getElementById("fyIn").classList.toggle("hide",i!=="fy");
@@ -438,15 +448,9 @@ const curFY=fyOf(today);
 const fyOpt=y=>`<option value="${y}">${waFY(y)}（${y}年度）</option>`;
 for(let y=curFY+3;y>=1989;y--) fyNow.insertAdjacentHTML("beforeend",fyOpt(y));
 fyNow.value=String(curFY);
-// ②の年度：台帳から抜いた日は30年先（上）〜今年度（下）。さかのぼらない、綴じない書類は過去も選べる
-function fillFyIn(){
-  const keep=+fyIn.value||curFY; let h="";
-  if(mode==="nuki"){ for(let y=curFY+30;y>=curFY;y--) h+=fyOpt(y); }
-  else{ for(let y=curFY+3;y>=1989;y--) h+=fyOpt(y); }
-  fyIn.innerHTML=h;
-  fyIn.value=String(fyIn.querySelector(`option[value="${keep}"]`)?keep:curFY);
-}
-fillFyIn();
+// ②の受付年度：今年度+3〜1989（さかのぼって選ぶ）
+for(let y=curFY+3;y>=1989;y--) fyIn.insertAdjacentHTML("beforeend",fyOpt(y));
+fyIn.value=String(curFY);
 ["nYears","kubun"].forEach(id=>document.getElementById(id).addEventListener("change",()=>{ if(selected&&(+document.getElementById("nYears").value!==selected.y||document.getElementById("kubun").value!==selected.k)){selected=null;document.getElementById("selBox").innerHTML='<span class="muted">年数を手で選びました（書類の選択を外しました）。</span>';render();} calc();}));
 dIn.addEventListener("change",calc); fyIn.addEventListener("change",calc);
 
@@ -467,12 +471,12 @@ function calc(){
     startY=base+1; startM=4;              // 翌年度4/1
     endY=base+1+N; endM=3;                // N年後の3/31
     dispY=endY; dispM=4;                  // その4月から
-    label=`${waFY(base)}に完結`;
+    label=`${waFY(base)}に受付`;
   }else{
     startY=base+1; startM=1;
     endY=base+N; endM=12;
     dispY=base+N+1; dispM=1;
-    label=`${wa(base)}年（暦年）に完結`;
+    label=`${wa(base)}年（暦年）に受付`;
   }
   const dispFY = k==="fy"? dispY : (dispM>=4?dispY:dispY-1);
   const left = (()=>{ // 今から何年何か月
@@ -482,9 +486,10 @@ function calc(){
     return `あと 約${Math.floor(m/12)}年${m%12}か月`;
   })();
   R.innerHTML=`
-   <div class="muted">${mode==="nuki"?"台帳から抜いた日で計算（抜いた時点が完結）":"受付・処理が終わった日で計算（台帳に綴じない書類）"}・${N}年保存・${k==="fy"?"会計年度":"暦年"}</div>
+   <div class="muted">受付日から計算・${N}年保存・${k==="fy"?"会計年度":"暦年"}</div>
    <div class="big">${wa(dispY)}年${dispM}月 から廃棄できます</div>
    <p>（${dispY}年${dispM}月・${waFY(dispFY)}の廃棄）　${left}</p>
+   <div class="sort">仕分け先：<b>${new Date(dispY,dispM-1,1)<=new Date()?"廃棄待ちの箱へ":`${wa(dispY)}.4 廃棄の箱へ`}</b></div>
    <p class="muted">${label} → ${wa(startY)}年${startM}月1日から数える → ${wa(endY)}年${endM}月${endM===3?31:31}日で満了</p>
    ${selected&&selected.o!=null&&selected.o!==selected.y?`<p class="muted">参考：旧基準（${selected.o}年）なら ${wa(k==="fy"?base+1+selected.o:base+selected.o+1)}年${k==="fy"?4:1}月から廃棄。</p>`:""}
    ${N>=5?'<p class="muted">5年以上のものは、翌年度1年間は課で保管し、そのあと文書保存箱で文書庫へ。</p>':'<p class="muted">1年・3年のものは、課のロッカーや課の書庫で保管（文書保存箱は原則使わない）。</p>'}`;
@@ -504,10 +509,36 @@ function nowList(){
     else{ const lastY=F-N; cond=`<b>${wa(lastY)}年（暦年）以前</b>に完結したもの（${wa(F+1)}年1月から）`; }
     h+=`<tr><td><b>${N}年</b>${k==="cy"?"（暦年）":""}</td><td>${cond}<div class="muted" style="margin-top:4px">${groups[key].map(d=>d.n).join("、")}</div></td></tr>`;
   });
-  h+=`</table><p class="muted">台帳に綴じたままの書類は、台帳から抜いた年度で数えます。旧基準で綴じた書類に新基準を使えるかは消防総務課に確認してください。</p>`;
+  h+=`</table><p class="muted">台帳に綴じていた書類も、受付した年度で数えます（台帳から抜いたあとに捨てる）。旧基準で綴じた書類に新基準を使えるかは消防総務課に確認してください。</p>`;
   document.getElementById("nowRes").innerHTML=h;
 }
-fyNow.addEventListener("change",nowList); document.getElementById("gNow").addEventListener("change",nowList);
+fyNow.addEventListener("change",nowList);
+
+// ===== ④ 仕分け早見表 =====
+// 受付年度R・N年保存 → 廃棄は (R+N+1)年4月。今年度F で R+N+1<=F なら廃棄待ち
+function boxTable(){
+  const F=+fyBox.value;
+  const ys=[...new Set(D.filter(d=>!d.del).map(d=>d.y))].sort((a,b)=>a-b);
+  const fyB=y=>waFY(y).replace("年度","");
+  let h=`<div class="card" style="background:#fde8e6;border-color:#f2c7c3"><b>廃棄待ちにする受付年度（${waFY(F)}）</b>
+    <table style="margin-top:6px">${ys.map(N=>`<tr><td><b>${N}年保存</b></td><td class="bigc">${fyB(F-N-1)}年度以前</td></tr>`).join("")}</table></div>`;
+  ys.forEach(N=>{
+    const cut=F-N-1, small=N<=5;
+    h+=`<h2 style="margin-top:14px">${N}年保存　<span class="muted">${small?"廃棄年度ごとの箱":"1箱・中を廃棄年度の仕切りで分ける"}</span></h2>
+      <table><tr><th>受付年度</th><th>${small?"入れる箱":"入れる仕切り"}</th></tr>
+      <tr class="wait"><td>${fyB(cut)}年度以前</td><td><b>廃棄待ち</b></td></tr>`;
+    for(let R=cut+1;R<=F;R++){
+      const B=R+N+1;
+      h+=`<tr><td>${fyB(R)}年度</td><td>${small?`${wa(B)}.4の箱`:`仕切り ${wa(B)}.4〜`}</td></tr>`;
+    }
+    h+=`</table>`;
+  });
+  document.getElementById("boxRes").innerHTML=h;
+}
+const fyBox=document.getElementById("fyBox");
+for(let y=curFY+10;y>=curFY-10;y--) fyBox.insertAdjacentHTML("beforeend",fyOpt(y));
+fyBox.value=String(curFY);
+fyBox.addEventListener("change",boxTable); document.getElementById("gNow").addEventListener("change",nowList);
 
 // ===== タブ =====
 function tab(id){
@@ -519,7 +550,7 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>tab(b.dataset.t
 
 // ===== スワイプでタブを移る（ゆるめ：横に40px動けば移る） =====
 (function(){
-  const TABS=["t1","t2","t3"];
+  const TABS=["t1","t2","t3","t4"];
   let x0=null,y0=0;
   document.addEventListener("touchstart",e=>{
     const t=e.target;
@@ -537,7 +568,7 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>tab(b.dataset.t
   },{passive:true});
 })();
 
-render(); calc(); nowList();
+render(); calc(); nowList(); boxTable();
 
 // ===== インストール（オフライン用） =====
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
